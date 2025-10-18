@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Fun Games</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background:#eef2f3; }
+  header { background:#4CAF50; color:white; padding:15px; text-align:center; }
+  nav { display:flex; justify-content:center; gap:15px; margin:10px 0; flex-wrap:wrap; }
+  nav button { padding:10px 20px; font-size:16px; cursor:pointer; border:none; border-radius:8px; background:#2196F3; color:white; }
+  nav button:hover { background:#0b7dda; }
+  .game { display:none; flex-direction:column; justify-content:center; align-items:center; min-height:70vh; padding:15px; }
+  #clicker button { padding:20px 40px; font-size:20px; margin-top:20px; cursor:pointer; background-color:#FF5722; color:white; border:none; border-radius:10px; transition: transform 0.1s; }
+  #clicker button:active { transform: scale(1.1); }
+  #clicker #clickScoreDisplay { font-size:40px; color:#333; }
+  #collectGame #gameArea { position:relative; width:300px; height:300px; background:#fff; border:2px solid #333; touch-action:none; margin-top:15px; }
+  #collectGame #player, #collectGame #target { position:absolute; width:40px; height:40px; border-radius:8px; transition:left 0.1s, top 0.1s; }
+  #collectGame #player { background:#4CAF50; }
+  #collectGame #target { background:#FF5722; }
+  #collectGame #collectScoreBoard { margin-top:15px; font-size:24px; }
+  #reactionGame #reactionButton { padding:20px 50px; font-size:20px; border-radius:10px; background:#2196F3; color:white; border:none; cursor:pointer; transition: transform 0.1s; }
+  #reactionGame #reactionButton.hidden { display:none; }
+  #reactionGame #reactionTime { font-size:24px; margin-top:15px; }
+  #interstitialAd { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:1000; color:white; font-size:24px; text-align:center; flex-direction:column; }
+  #interstitialAd button { margin-top:20px; padding:15px 25px; font-size:18px; border:none; border-radius:10px; cursor:pointer; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+</head>
+<body>
+<header>
+  <h1>Mini Fun Games</h1>
+</header>
+
+<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-YOUR_CLIENT_ID" data-ad-slot="YOUR_TOP_BANNER_SLOT" data-ad-format="auto" data-full-width-responsive="true" data-ad-test="on"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+<nav>
+  <button onclick="showGame('clicker')">Clicker Game</button>
+  <button onclick="showGame('collectGame')">Collect the Square</button>
+  <button onclick="showGame('reactionGame')">Reaction Time Game</button>
+  <button onclick="showGame('leaderboard')">Leaderboard</button>
+</nav>
+
+<ins class="adsbygoogle" style="display:block; margin:10px 0;" data-ad-client="ca-pub-YOUR_CLIENT_ID" data-ad-slot="YOUR_INLINE_SLOT" data-ad-format="auto" data-full-width-responsive="true" data-ad-test="on"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+<div id="clicker" class="game">
+  <h2>Clicker Game</h2>
+  <div id="clickScoreDisplay">0</div>
+  <button id="clickButton">Click Me!</button>
+</div>
+
+<div id="collectGame" class="game">
+  <h2>Collect the Square</h2>
+  <div id="gameArea">
+    <div id="player"></div>
+    <div id="target"></div>
+  </div>
+  <div id="collectScoreBoard">Score: 0</div>
+</div>
+
+<div id="reactionGame" class="game">
+  <h2>Reaction Time Game</h2>
+  <p>Wait for the button to appear, then click as fast as you can!</p>
+  <button id="reactionButton" class="hidden">Click Me!</button>
+  <div id="reactionTime"></div>
+</div>
+
+<div id="leaderboard" class="game">
+  <h2>Leaderboard</h2>
+  <div id="leaderboardContent"></div>
+</div>
+
+<div id="interstitialAd" class="flex">
+  <div>Interstitial / Rewarded Ad Placeholder</div>
+  <button onclick="closeInterstitial()">Close Ad</button>
+</div>
+
+<ins class="adsbygoogle" style="display:block; margin-top:10px;" data-ad-client="ca-pub-YOUR_CLIENT_ID" data-ad-slot="YOUR_BOTTOM_BANNER_SLOT" data-ad-format="auto" data-full-width-responsive="true" data-ad-test="on"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+<script>
+function showGame(gameId){ document.querySelectorAll('.game').forEach(g=>g.style.display='none'); document.getElementById(gameId).style.display='flex'; if(gameId==='leaderboard') updateLeaderboard(); }
+showGame('clicker');
+
+let clickScore=0; const clickScoreDisplay=document.getElementById('clickScoreDisplay');
+document.getElementById('clickButton').addEventListener('click',()=>{ clickScore++; clickScoreDisplay.textContent=clickScore; if(clickScore%10===0) showInterstitial(); updateLeaderboard(); });
+
+const gameArea=document.getElementById('gameArea'); const player=document.getElementById('player'); const target=document.getElementById('target'); const collectScoreBoard=document.getElementById('collectScoreBoard'); const gameSize=300; const step=20; let playerPos={x:0,y:0}; let targetPos={x:100,y:100}; let collectScore=0;
+function setPosition(el,pos){ el.style.left=pos.x+'px'; el.style.top=pos.y+'px'; }
+function randomTarget(){ const max=gameSize-40; targetPos.x=Math.floor(Math.random()*(max/step))*step; targetPos.y=Math.floor(Math.random()*(max/step))*step; setPosition(target,targetPos); }
+function checkCollision(){ if(playerPos.x===targetPos.x && playerPos.y===targetPos.y){ collectScore++; collectScoreBoard.textContent=`Score: ${collectScore}`; randomTarget(); if(collectScore%5===0) showInterstitial(); updateLeaderboard(); } }
+setPosition(player,playerPos); randomTarget();
+window.addEventListener('keydown',e=>{ switch(e.key){ case 'ArrowUp': if(playerPos.y-step>=0) playerPos.y-=step; break; case 'ArrowDown': if(playerPos.y+step<=gameSize-40) playerPos.y+=step; break; case 'ArrowLeft': if(playerPos.x-step>=0) playerPos.x-=step; break; case 'ArrowRight': if(playerPos.x+step<=gameSize-40) playerPos.x+=step; break; } setPosition(player,playerPos); checkCollision(); });
+let touchStart=null;
+gameArea.addEventListener('touchstart',e=>{ touchStart=e.touches[0]; });
+gameArea.addEventListener('touchend',e=>{ const touchEnd=e.changedTouches[0]; const dx=touchEnd.clientX-touchStart.clientX; const dy=touchEnd.clientY-touchStart.clientY; if(Math.abs(dx)>Math.abs(dy)){ if(dx>0 && playerPos.x+step<=gameSize-40) playerPos.x+=step; else if(dx<0 && playerPos.x-step>=0) playerPos.x-=step; }else{ if(dy>0 && playerPos.y+step<=gameSize-40) playerPos.y+=step; else if(dy<0 && playerPos.y-step>=0) playerPos.y-=step; } setPosition(player,playerPos); checkCollision(); });
+
+const reactionButton=document.getElementById('reactionButton'); const reactionTimeDisplay=document.getElementById('reactionTime');
+function startReaction(){ reactionButton.classList.add('hidden'); reactionTimeDisplay.textContent='Wait for it...'; const delay=Math.random()*3000+1000; setTimeout(()=>{ reactionButton.classList.remove('hidden'); startTime=Date.now(); },delay); }
+let startTime;
+reactionButton.addEventListener('click',()=>{ const reaction=Date.now()-startTime; reactionTimeDisplay.textContent=`Your reaction time: ${reaction} ms!`; if(reaction<500) showInterstitial(); startReaction(); });
+startReaction();
+
+function showInterstitial(){ document.getElementById('interstitialAd').style.display='flex'; }
+function closeInterstitial(){ document.getElementById('interstitialAd').style.display='none'; }
+
+function updateLeaderboard(){ const lb=document.getElementById('leaderboardContent'); lb.innerHTML=`<p>Clicker: ${clickScore}</p><p>Collect: ${collectScore}</p>`; }
+</script>
+
+</body>
+</html>
